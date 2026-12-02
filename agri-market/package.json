@@ -1,0 +1,15 @@
+{
+  "name": "agri-market-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IS 7108 Web Service Technology group project - Agri Market Portal (REST + SOAP)",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix rest-api && npm install --prefix soap-service && npm install --prefix frontend",
+    "db:setup": "npm run db:setup --prefix rest-api",
+    "db:migrate": "npm run db:migrate --prefix rest-api",
+    "dev": "concurrently -n SOAP,REST,WEB -c magenta,blue,green \"npm run dev --prefix soap-service\" \"npm run dev --prefix rest-api\" \"npm run dev --prefix frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

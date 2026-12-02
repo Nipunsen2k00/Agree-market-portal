@@ -1,0 +1,83 @@
+{
+  // VS Code debugger setup for the Agri Market Portal.
+  // Run and Debug (Ctrl+Shift+D) -> pick "🚀 Full Stack" -> F5
+  // Breakpoints work in rest-api/, soap-service/ (Node) and frontend/src (browser).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "REST API (:4000)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/rest-api",
+      "program": "${workspaceFolder}/rest-api/src/server.js",
+      "runtimeArgs": ["--watch-path=src"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "SOAP Service (:8001)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/soap-service",
+      "program": "${workspaceFolder}/soap-service/src/server.js",
+      "runtimeArgs": ["--watch-path=src"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Frontend - Vite (:5173)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/frontend",
+      "program": "${workspaceFolder}/frontend/node_modules/vite/bin/vite.js",
+      "args": ["--port", "5173", "--strictPort"],
+      "env": { "NO_COLOR": "1" },
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      // When Vite is ready, open Edge with the debugger attached (React breakpoints in frontend/src)
+      "serverReadyAction": {
+        "pattern": "Local:\\s+(https?://\\S+)",
+        "uriFormat": "%s",
+        "action": "debugWithEdge",
+        "webRoot": "${workspaceFolder}/frontend/src"
+      }
+    },
+    {
+      "name": "Browser - Edge (frontend)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/frontend/src"
+    },
+    {
+      "name": "DB: migrate (safe, keeps data)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/rest-api",
+      "program": "${workspaceFolder}/rest-api/scripts/migrate-db.js",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "DB: setup (DROPS all tables + sample data)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/rest-api",
+      "program": "${workspaceFolder}/rest-api/scripts/setup-db.js",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Full Stack (REST + SOAP + Frontend + Edge)",
+      "configurations": ["REST API (:4000)", "SOAP Service (:8001)", "Frontend - Vite (:5173)"],
+      "stopAll": true
+    },
+    {
+      "name": "Backend only (REST + SOAP)",
+      "configurations": ["REST API (:4000)", "SOAP Service (:8001)"],
+      "stopAll": true
+    }
+  ]
+}

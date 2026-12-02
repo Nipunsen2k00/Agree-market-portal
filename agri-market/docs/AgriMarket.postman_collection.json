@@ -1,0 +1,824 @@
+{
+  "info": {
+    "name": "Agri Market Portal (IS 7108)",
+    "description": "REST API (port 4000) and SOAP Market Price Service (port 8001). Run 'Login as farmer' or 'Login as buyer' first; the token is saved automatically. v2 adds: admin (admin@agri.lk), reviews, notifications + SSE, stats, price history, WS-Security, content negotiation (JSON/XML), service registry, OpenAPI docs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "soapUrl",
+      "value": "http://localhost:8001/soap/marketprice"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "listingId",
+      "value": "1"
+    },
+    {
+      "key": "orderId",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as farmer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"farmer@agri.lk\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login as buyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"buyer@agri.lk\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register (validation error example)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"A\",\n  \"email\": \"not-an-email\",\n  \"password\": \"123\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Login as admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@agri.lk\",\n  \"password\": \"password123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "List all (public)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/listings?district=Nuwara Eliya"
+          }
+        },
+        {
+          "name": "Get one",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "My listings (farmer)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/listings/mine"
+          }
+        },
+        {
+          "name": "Create listing (farmer) - triggers SOAP CheckFairPrice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('listingId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/listings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropId\": 1,\n  \"title\": \"Fresh carrots from Postman\",\n  \"description\": \"Grade A\",\n  \"quantity\": 100,\n  \"unit\": \"kg\",\n  \"pricePerUnit\": 150,\n  \"district\": \"Nuwara Eliya\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update listing (farmer)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/listings/{{listingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerUnit\": 260,\n  \"quantity\": 80\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete listing (farmer)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/listings/{{listingId}}"
+          }
+        },
+        {
+          "name": "Paged + sorted list (HATEOAS _links)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/listings?sort=price_asc&page=1&limit=3",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "List as XML (content negotiation)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/xml"
+              }
+            ],
+            "url": "{{baseUrl}}/listings?limit=2",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Insights - service composition (SOAP + weather + DB)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/listings/{{listingId}}/insights",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Place order (buyer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('orderId', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"listingId\": 1,\n  \"quantity\": 20,\n  \"deliveryAddress\": \"No 12, Main Street, Colombo 03\"\n}"
+            }
+          }
+        },
+        {
+          "name": "My orders",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        {
+          "name": "Accept order (farmer)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get one order",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "Complete order (farmer)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Review order (buyer, after completed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/orders/{{orderId}}/review",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Very fresh, thank you!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Farmer profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/farmers/1",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Farmer reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/farmers/1/reviews",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Market prices (REST -> SOAP)",
+      "item": [
+        {
+          "name": "Crop list",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/market/crops"
+          }
+        },
+        {
+          "name": "Prices for Carrot (with SOAP XML)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/market/prices/Carrot?debug=true"
+          }
+        },
+        {
+          "name": "Unknown crop -> SOAP Fault -> 404",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/market/prices/Mango"
+          }
+        },
+        {
+          "name": "Check fair price",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/market/check-price",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropName\": \"Carrot\",\n  \"offeredPrice\": 150\n}"
+            }
+          }
+        },
+        {
+          "name": "Market list (SOAP GetMarketList)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/market/markets",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Price history (SOAP GetPriceHistory)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/market/history/Carrot?days=14&debug=true",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "SOAP service (direct XML)",
+      "item": [
+        {
+          "name": "Get WSDL",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{soapUrl}}?wsdl"
+          }
+        },
+        {
+          "name": "GetMarketPrice (SOAP)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"http://agrimarket.lk/marketprice/GetMarketPrice\""
+              }
+            ],
+            "url": "{{soapUrl}}",
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:mp=\"http://agrimarket.lk/marketprice\">\n  <soap:Body>\n    <mp:GetMarketPriceRequest>\n      <mp:cropName>Carrot</mp:cropName>\n    </mp:GetMarketPriceRequest>\n  </soap:Body>\n</soap:Envelope>"
+            }
+          }
+        },
+        {
+          "name": "CheckFairPrice (SOAP)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"http://agrimarket.lk/marketprice/CheckFairPrice\""
+              }
+            ],
+            "url": "{{soapUrl}}",
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:mp=\"http://agrimarket.lk/marketprice\">\n  <soap:Body>\n    <mp:CheckFairPriceRequest>\n      <mp:cropName>Carrot</mp:cropName>\n      <mp:offeredPrice>150</mp:offeredPrice>\n    </mp:CheckFairPriceRequest>\n  </soap:Body>\n</soap:Envelope>"
+            }
+          }
+        },
+        {
+          "name": "Unknown crop (SOAP Fault)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"http://agrimarket.lk/marketprice/GetMarketPrice\""
+              }
+            ],
+            "url": "{{soapUrl}}",
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:mp=\"http://agrimarket.lk/marketprice\">\n  <soap:Body>\n    <mp:GetMarketPriceRequest>\n      <mp:cropName>Mango</mp:cropName>\n    </mp:GetMarketPriceRequest>\n  </soap:Body>\n</soap:Envelope>"
+            }
+          }
+        },
+        {
+          "name": "GetPriceHistory (SOAP)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"http://agrimarket.lk/marketprice/GetPriceHistory\""
+              }
+            ],
+            "url": "{{soapUrl}}",
+            "body": {
+              "mode": "raw",
+              "raw": "<!-- POST http://localhost:8001/soap/marketprice\n     Content-Type: text/xml; charset=utf-8\n     SOAPAction: \"http://agrimarket.lk/marketprice/GetPriceHistory\" -->\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://agrimarket.lk/marketprice\">\n  <soap:Body>\n    <tns:GetPriceHistoryRequest>\n      <tns:cropName>Carrot</tns:cropName>\n      <tns:market>Dambulla</tns:market>\n      <tns:days>7</tns:days>\n    </tns:GetPriceHistoryRequest>\n  </soap:Body>\n</soap:Envelope>\n"
+            }
+          }
+        },
+        {
+          "name": "UpdateMarketPrice with WS-Security (SOAP)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"http://agrimarket.lk/marketprice/UpdateMarketPrice\""
+              }
+            ],
+            "url": "{{soapUrl}}",
+            "body": {
+              "mode": "raw",
+              "raw": "<!-- POST http://localhost:8001/soap/marketprice\n     Content-Type: text/xml; charset=utf-8\n     SOAPAction: \"http://agrimarket.lk/marketprice/UpdateMarketPrice\"\n     PROTECTED: the SOAP Header must carry a WS-Security UsernameToken.\n     Delete the whole SOAP Header element to see the AUTH_REQUIRED fault,\n     or change the password to see AUTH_FAILED. -->\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://agrimarket.lk/marketprice\"\n               xmlns:wsse=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd\">\n  <soap:Header>\n    <wsse:Security soap:mustUnderstand=\"1\">\n      <wsse:UsernameToken>\n        <wsse:Username>agri-admin</wsse:Username>\n        <wsse:Password Type=\"http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordText\">admin-secret</wsse:Password>\n      </wsse:UsernameToken>\n    </wsse:Security>\n  </soap:Header>\n  <soap:Body>\n    <tns:UpdateMarketPriceRequest>\n      <tns:cropName>Carrot</tns:cropName>\n      <tns:market>Dambulla</tns:market>\n      <tns:minPrice>240</tns:minPrice>\n      <tns:maxPrice>300</tns:maxPrice>\n    </tns:UpdateMarketPriceRequest>\n  </soap:Body>\n</soap:Envelope>\n"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather (REST -> external API)",
+      "item": [
+        {
+          "name": "Districts",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/weather/districts"
+          }
+        },
+        {
+          "name": "Weather in Nuwara Eliya",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/weather/Nuwara Eliya"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Notifications (+ SSE)",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        },
+        {
+          "name": "Live stream (SSE) - open in browser with ?token=",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/notifications/stream?token={{token}}",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard stats",
+      "item": [
+        {
+          "name": "My stats (farmer / buyer / admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/stats/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (login as admin first)",
+      "item": [
+        {
+          "name": "All users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Publish price -> SOAP UpdateMarketPrice (WS-Security)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/market-prices?debug=true",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropName\": \"Carrot\",\n  \"market\": \"Dambulla\",\n  \"minPrice\": 230,\n  \"maxPrice\": 290\n}"
+            }
+          }
+        },
+        {
+          "name": "Publish price (validation error 422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/market-prices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropName\": \"Carrot\",\n  \"market\": \"D\",\n  \"minPrice\": 300,\n  \"maxPrice\": 200\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service registry (discovery)",
+      "item": [
+        {
+          "name": "Discover all services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registry/services",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Discover MarketPriceService",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registry/services/MarketPriceService",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Live health of all services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/registry/health",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Register without key -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/registry/services",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"FakeService\",\n  \"type\": \"REST\",\n  \"endpoint\": \"http://localhost:9999\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "API documentation",
+      "item": [
+        {
+          "name": "OpenAPI 3 contract (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/openapi.json",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Swagger UI (open in browser)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/docs",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

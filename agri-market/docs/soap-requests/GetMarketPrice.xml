@@ -1,0 +1,17 @@
+<!--
+  Sample SOAP 1.1 request. Send with Postman:
+    POST http://localhost:8001/soap/marketprice
+    Header  Content-Type: text/xml; charset=utf-8
+    Header  SOAPAction: "http://agrimarket.lk/marketprice/GetMarketPrice"
+    Body    raw (this XML)
+-->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:mp="http://agrimarket.lk/marketprice">
+  <soap:Header/>
+  <soap:Body>
+    <mp:GetMarketPriceRequest>
+      <mp:cropName>Carrot</mp:cropName>
+      <!-- optional: <mp:market>Dambulla</mp:market> -->
+    </mp:GetMarketPriceRequest>
+  </soap:Body>
+</soap:Envelope>

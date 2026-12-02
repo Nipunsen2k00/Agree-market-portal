@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WSDL 1.1 - Market Price Service
+  Describes WHAT the service offers (types, messages, operations),
+  HOW to call it (SOAP 1.1, document/literal over HTTP) and WHERE (address).
+-->
+<definitions name="MarketPriceService"
+             targetNamespace="http://agrimarket.lk/marketprice"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://agrimarket.lk/marketprice"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <!-- 1. TYPES: XML Schema for the data exchanged -->
+  <types>
+    <xsd:schema targetNamespace="http://agrimarket.lk/marketprice" elementFormDefault="qualified">
+
+      <xsd:complexType name="Crop">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+          <xsd:element name="name" type="xsd:string"/>
+          <xsd:element name="category" type="xsd:string"/>
+          <xsd:element name="unit" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="MarketPrice">
+        <xsd:sequence>
+          <xsd:element name="market" type="xsd:string"/>
+          <xsd:element name="minPrice" type="xsd:decimal"/>
+          <xsd:element name="maxPrice" type="xsd:decimal"/>
+          <xsd:element name="avgPrice" type="xsd:decimal"/>
+          <xsd:element name="weeklyChange" type="xsd:decimal"/>
+          <xsd:element name="priceDate" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- GetCropList -->
+      <xsd:element name="GetCropListRequest">
+        <xsd:complexType><xsd:sequence/></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetCropListResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="Crop" type="tns:Crop" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- GetMarketPrice -->
+      <xsd:element name="GetMarketPriceRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="market" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetMarketPriceResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="unit" type="xsd:string"/>
+            <xsd:element name="count" type="xsd:int"/>
+            <xsd:element name="Price" type="tns:MarketPrice" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- CheckFairPrice -->
+      <xsd:element name="CheckFairPriceRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="offeredPrice" type="xsd:decimal"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="CheckFairPriceResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="offeredPrice" type="xsd:decimal"/>
+            <xsd:element name="minPrice" type="xsd:decimal"/>
+            <xsd:element name="maxPrice" type="xsd:decimal"/>
+            <xsd:element name="avgPrice" type="xsd:decimal"/>
+            <xsd:element name="verdict" type="xsd:string"/>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:complexType name="PricePoint">
+        <xsd:sequence>
+          <xsd:element name="date" type="xsd:string"/>
+          <xsd:element name="avgPrice" type="xsd:decimal"/>
+          <xsd:element name="minPrice" type="xsd:decimal"/>
+          <xsd:element name="maxPrice" type="xsd:decimal"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- GetMarketList -->
+      <xsd:element name="GetMarketListRequest">
+        <xsd:complexType><xsd:sequence/></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetMarketListResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="market" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- GetPriceHistory -->
+      <xsd:element name="GetPriceHistoryRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="market" type="xsd:string" minOccurs="0"/>
+            <xsd:element name="days" type="xsd:int" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetPriceHistoryResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="market" type="xsd:string"/>
+            <xsd:element name="days" type="xsd:int"/>
+            <xsd:element name="changePercent" type="xsd:decimal"/>
+            <xsd:element name="Point" type="tns:PricePoint" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- UpdateMarketPrice (requires WS-Security UsernameToken in the SOAP Header) -->
+      <xsd:element name="UpdateMarketPriceRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="market" type="xsd:string"/>
+            <xsd:element name="minPrice" type="xsd:decimal"/>
+            <xsd:element name="maxPrice" type="xsd:decimal"/>
+            <xsd:element name="priceDate" type="xsd:string" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="UpdateMarketPriceResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="status" type="xsd:string"/>
+            <xsd:element name="cropName" type="xsd:string"/>
+            <xsd:element name="market" type="xsd:string"/>
+            <xsd:element name="minPrice" type="xsd:decimal"/>
+            <xsd:element name="maxPrice" type="xsd:decimal"/>
+            <xsd:element name="avgPrice" type="xsd:decimal"/>
+            <xsd:element name="priceDate" type="xsd:string"/>
+            <xsd:element name="publishedBy" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- Fault detail -->
+      <xsd:element name="MarketPriceFault">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="errorCode" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- 2. MESSAGES: input/output of each operation -->
+  <message name="GetCropListInput"><part name="parameters" element="tns:GetCropListRequest"/></message>
+  <message name="GetCropListOutput"><part name="parameters" element="tns:GetCropListResponse"/></message>
+  <message name="GetMarketPriceInput"><part name="parameters" element="tns:GetMarketPriceRequest"/></message>
+  <message name="GetMarketPriceOutput"><part name="parameters" element="tns:GetMarketPriceResponse"/></message>
+  <message name="CheckFairPriceInput"><part name="parameters" element="tns:CheckFairPriceRequest"/></message>
+  <message name="CheckFairPriceOutput"><part name="parameters" element="tns:CheckFairPriceResponse"/></message>
+  <message name="GetMarketListInput"><part name="parameters" element="tns:GetMarketListRequest"/></message>
+  <message name="GetMarketListOutput"><part name="parameters" element="tns:GetMarketListResponse"/></message>
+  <message name="GetPriceHistoryInput"><part name="parameters" element="tns:GetPriceHistoryRequest"/></message>
+  <message name="GetPriceHistoryOutput"><part name="parameters" element="tns:GetPriceHistoryResponse"/></message>
+  <message name="UpdateMarketPriceInput"><part name="parameters" element="tns:UpdateMarketPriceRequest"/></message>
+  <message name="UpdateMarketPriceOutput"><part name="parameters" element="tns:UpdateMarketPriceResponse"/></message>
+  <message name="MarketPriceFaultMessage"><part name="fault" element="tns:MarketPriceFault"/></message>
+
+  <!-- 3. PORT TYPE: the abstract interface (list of operations) -->
+  <portType name="MarketPricePortType">
+    <operation name="GetCropList">
+      <documentation>Returns all crops tracked by the service.</documentation>
+      <input message="tns:GetCropListInput"/>
+      <output message="tns:GetCropListOutput"/>
+    </operation>
+    <operation name="GetMarketPrice">
+      <documentation>Returns the latest wholesale price of a crop in each market.</documentation>
+      <input message="tns:GetMarketPriceInput"/>
+      <output message="tns:GetMarketPriceOutput"/>
+      <fault name="MarketPriceFault" message="tns:MarketPriceFaultMessage"/>
+    </operation>
+    <operation name="CheckFairPrice">
+      <documentation>Checks whether an offered price is LOW, FAIR or HIGH compared to market prices.</documentation>
+      <input message="tns:CheckFairPriceInput"/>
+      <output message="tns:CheckFairPriceOutput"/>
+      <fault name="MarketPriceFault" message="tns:MarketPriceFaultMessage"/>
+    </operation>
+    <operation name="GetMarketList">
+      <documentation>Returns the names of all wholesale markets.</documentation>
+      <input message="tns:GetMarketListInput"/>
+      <output message="tns:GetMarketListOutput"/>
+    </operation>
+    <operation name="GetPriceHistory">
+      <documentation>Returns the daily average price of a crop for the last N days (1-90, default 30).</documentation>
+      <input message="tns:GetPriceHistoryInput"/>
+      <output message="tns:GetPriceHistoryOutput"/>
+      <fault name="MarketPriceFault" message="tns:MarketPriceFaultMessage"/>
+    </operation>
+    <operation name="UpdateMarketPrice">
+      <documentation>PROTECTED. Publishes a crop price for a market (insert or update). The SOAP Header must contain a WS-Security UsernameToken (PasswordText).</documentation>
+      <input message="tns:UpdateMarketPriceInput"/>
+      <output message="tns:UpdateMarketPriceOutput"/>
+      <fault name="MarketPriceFault" message="tns:MarketPriceFaultMessage"/>
+    </operation>
+  </portType>
+
+  <!-- 4. BINDING: SOAP 1.1, document/literal over HTTP -->
+  <binding name="MarketPriceBinding" type="tns:MarketPricePortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetCropList">
+      <soap:operation soapAction="http://agrimarket.lk/marketprice/GetCropList"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetMarketPrice">
+      <soap:operation soapAction="http://agrimarket.lk/marketprice/GetMarketPrice"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+      <fault name="MarketPriceFault"><soap:fault name="MarketPriceFault" use="literal"/></fault>
+    </operation>
+    <operation name="CheckFairPrice">
+      <soap:operation soapAction="http://agrimarket.lk/marketprice/CheckFairPrice"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+      <fault name="MarketPriceFault"><soap:fault name="MarketPriceFault" use="literal"/></fault>
+    </operation>
+    <operation name="GetMarketList">
+      <soap:operation soapAction="http://agrimarket.lk/marketprice/GetMarketList"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetPriceHistory">
+      <soap:operation soapAction="http://agrimarket.lk/marketprice/GetPriceHistory"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+      <fault name="MarketPriceFault"><soap:fault name="MarketPriceFault" use="literal"/></fault>
+    </operation>
+    <operation name="UpdateMarketPrice">
+      <soap:operation soapAction="http://agrimarket.lk/marketprice/UpdateMarketPrice"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+      <fault name="MarketPriceFault"><soap:fault name="MarketPriceFault" use="literal"/></fault>
+    </operation>
+  </binding>
+
+  <!-- 5. SERVICE: where the service lives (address filled in at startup) -->
+  <service name="MarketPriceService">
+    <documentation>Sri Lankan wholesale vegetable and grain market prices.</documentation>
+    <port name="MarketPricePort" binding="tns:MarketPriceBinding">
+      <soap:address location="{{SERVICE_URL}}"/>
+    </port>
+  </service>
+</definitions>

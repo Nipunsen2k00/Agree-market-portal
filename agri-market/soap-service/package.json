@@ -1,0 +1,20 @@
+{
+  "name": "agri-market-soap-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SOAP Market Price Service (node-soap + WSDL) for the Agri Market Portal",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "pg": "^8.23.1",
+    "soap": "^1.14.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

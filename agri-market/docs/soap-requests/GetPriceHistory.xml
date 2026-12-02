@@ -1,0 +1,13 @@
+<!-- POST http://localhost:8001/soap/marketprice
+     Content-Type: text/xml; charset=utf-8
+     SOAPAction: "http://agrimarket.lk/marketprice/GetPriceHistory" -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:tns="http://agrimarket.lk/marketprice">
+  <soap:Body>
+    <tns:GetPriceHistoryRequest>
+      <tns:cropName>Carrot</tns:cropName>
+      <tns:market>Dambulla</tns:market>
+      <tns:days>7</tns:days>
+    </tns:GetPriceHistoryRequest>
+  </soap:Body>
+</soap:Envelope>

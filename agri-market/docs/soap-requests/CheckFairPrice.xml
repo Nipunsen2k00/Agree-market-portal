@@ -1,0 +1,14 @@
+<!--
+  POST http://localhost:8001/soap/marketprice
+  Content-Type: text/xml; charset=utf-8
+  SOAPAction: "http://agrimarket.lk/marketprice/CheckFairPrice"
+-->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:mp="http://agrimarket.lk/marketprice">
+  <soap:Body>
+    <mp:CheckFairPriceRequest>
+      <mp:cropName>Carrot</mp:cropName>
+      <mp:offeredPrice>150</mp:offeredPrice>
+    </mp:CheckFairPriceRequest>
+  </soap:Body>
+</soap:Envelope>
